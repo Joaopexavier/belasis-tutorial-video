@@ -21,7 +21,7 @@ Se vier só `/video-belasis`, sem nada depois, pergunte em uma frase o que o ví
 
 ## Do que precisa
 - **Claude in Chrome** conectado num Chrome com o **belasis.app logado** numa conta de demonstração (pergunte qual salão usar; nunca use dados de clientes reais sem o usuário confirmar).
-- Para a voz: o conector **Gemini Voz** (MCP do time, veja `mcp-gemini-voz/` no repositório da skill) ou, sem ele, o **Gemini AI Studio** (aistudio.google.com) logado no mesmo Chrome.
+- Para a voz: o conector **Gemini Voz** (MCP do time na Vercel, veja `mcp-gemini-voz/` no repositório da skill) ou, sem ele, o **Gemini AI Studio** (aistudio.google.com) logado no mesmo Chrome.
 - No workspace: python3 com numpy, opencv (`cv2`), Pillow, e ffmpeg. Verifique com `python3 -c "import numpy, cv2, PIL"` e `ffmpeg -version`; instale o que faltar (`pip install numpy opencv-python-headless pillow --break-system-packages`). Fonte Inter (`fonts-inter`) deixa o visual fiel; sem ela o kit usa DejaVu.
 - O kit (3 arquivos no fim desta skill). Na primeira vez da conversa, grave-os numa pasta `belasis-kit/` do workspace exatamente como estão.
 
@@ -303,10 +303,7 @@ Exemplo (vídeo "Busca de cliente na agenda", parte do roteiro):
 1. `python3 belasis-kit/build.py video.json --tts` imprime o texto pronto, já com `<long pause> <long pause>` entre os passos.
 2. Regras do texto falado: números e horários por extenso ("às duas da tarde"); e-mails como são falados. Gere o vídeo inteiro numa única narração, para a voz ficar igual do começo ao fim.
 
-**Com o conector Gemini Voz (preferido).** Se a conversa tem a ferramenta `gerar_narracao` (conector MCP "Gemini Voz", do time), chame-a com `texto` = o texto do passo 1 e `nome_arquivo` = o `name` do vídeo. Os padrões já são a voz **Fola**, o modelo Gemini 3.8 Flash TTS, o estilo abaixo e a troca de "Belasis" por "Bela Sis" na fala; não precisa repetir. Para levar o áudio ao workspace:
-- se o resultado da ferramenta foi salvo como arquivo (procure em `/tmp/claude-tool-results/` o arquivo de áudio/WAV mais recente), copie-o para a pasta do vídeo;
-- senão, baixe o `link_24h` do resultado com `curl -L -o narracao.wav <link>`;
-- se a rede do workspace bloquear o link, mande o link ao usuário e peça para ele anexar o WAV no chat.
+**Com o conector Gemini Voz (preferido).** Se a conversa tem a ferramenta `gerar_narracao` (conector MCP "Gemini Voz", do time), chame-a com `texto` = o texto do passo 1 e `nome_arquivo` = o `name` do vídeo. Os padrões já são a voz **Fola**, o modelo Gemini 3.8 Flash TTS, o estilo abaixo e a troca de "Belasis" por "Bela Sis" na fala; não precisa repetir. O conector não guarda nada: o WAV vem só no resultado da ferramenta. Procure o arquivo de áudio que o resultado gerou (ex.: o mais recente em `/tmp/claude-tool-results/`) e copie-o para a pasta do vídeo. Se o áudio não aparecer como arquivo, use o caminho sem o conector abaixo. Narrações com mais de ~65 s: gere em duas chamadas (cortando entre passos) e junte os WAVs com ffmpeg.
 Se `gerar_narracao` disser que a voz não existe, rode `listar_vozes` com filtro `Fola` ou `pt-BR` e escolha uma voz feminina brasileira parecida, avisando o usuário.
 
 **Sem o conector (AI Studio no navegador).**
