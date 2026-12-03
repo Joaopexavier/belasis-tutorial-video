@@ -10,9 +10,12 @@ O Claude escreve o roteiro (para você aprovar), tira prints em alta resolução
 
 O `SKILL.md` já traz o código do kit embutido, então a skill funciona sozinha. A pasta `kit/` tem os mesmos arquivos separados, para quem quiser rodar ou editar à parte, e `exemplo/video.json` é a configuração completa do vídeo "Busca de cliente na agenda" (versão 5.9.27).
 
+## Conector de voz para o time
+A pasta `mcp-gemini-voz/` tem um conector MCP que gera a narração pela API do Gemini (voz Fola), sem abrir o AI Studio. Veja o passo a passo em `mcp-gemini-voz/README.md`.
+
 ## Do que precisa
 - Claude in Chrome com o belasis.app logado numa conta de demonstração.
-- Gemini AI Studio logado no mesmo Chrome.
+- Para a voz: o conector **Gemini Voz** (pasta `mcp-gemini-voz/`, publicado uma vez na Cloudflare para o time todo) ou o Gemini AI Studio logado no mesmo Chrome.
 - No ambiente do Claude: python3 com numpy, opencv e Pillow, e ffmpeg.
 
 ## Uso
