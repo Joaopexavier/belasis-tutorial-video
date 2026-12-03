@@ -11,7 +11,7 @@ A entrada é só uma descrição (texto de release notes, PR ou "faz um vídeo m
 
 ## Do que precisa
 - **Claude in Chrome** conectado num Chrome com o **belasis.app logado** numa conta de demonstração (pergunte qual salão usar; nunca use dados de clientes reais sem o usuário confirmar).
-- **Gemini AI Studio** (aistudio.google.com) logado no mesmo Chrome, para gerar a voz.
+- Para a voz: o conector **Gemini Voz** (MCP do time, veja `mcp-gemini-voz/` no repositório da skill) ou, sem ele, o **Gemini AI Studio** (aistudio.google.com) logado no mesmo Chrome.
 - No workspace: python3 com numpy, opencv (`cv2`), Pillow, e ffmpeg. Verifique com `python3 -c "import numpy, cv2, PIL"` e `ffmpeg -version`; instale o que faltar (`pip install numpy opencv-python-headless pillow --break-system-packages`). Fonte Inter (`fonts-inter`) deixa o visual fiel; sem ela o kit usa DejaVu.
 - O kit (3 arquivos no fim desta skill). Na primeira vez da conversa, grave-os numa pasta `belasis-kit/` do workspace exatamente como estão.
 
@@ -287,13 +287,24 @@ Exemplo (vídeo "Busca de cliente na agenda", parte do roteiro):
 }
 ```
 
-### 5. Gerar a narração no Gemini AI Studio
+### 5. Gerar a narração
 1. `python3 belasis-kit/build.py video.json --tts` imprime o texto pronto, já com `<long pause> <long pause>` entre os passos.
-2. Regras do texto falado: escreva **"Bela Sis"** no lugar de "Belasis" (pronúncia com S, de "sistema"); números e horários por extenso ("às duas da tarde"); e-mails como são falados.
-3. Abra aistudio.google.com → Generate speech (Gerar fala). Modelo Gemini Flash TTS (o mais recente), modo de um falante, voz **Fola**. No campo de estilo/instruções, cole:
+2. Regras do texto falado: números e horários por extenso ("às duas da tarde"); e-mails como são falados. Gere o vídeo inteiro numa única narração, para a voz ficar igual do começo ao fim.
+
+**Com o conector Gemini Voz (preferido).** Se a conversa tem a ferramenta `gerar_narracao` (conector MCP "Gemini Voz", do time), chame-a com `texto` = o texto do passo 1 e `nome_arquivo` = o `name` do vídeo. Os padrões já são a voz **Fola**, o modelo Gemini 3.8 Flash TTS, o estilo abaixo e a troca de "Belasis" por "Bela Sis" na fala; não precisa repetir. Para levar o áudio ao workspace:
+- se o resultado da ferramenta foi salvo como arquivo (procure em `/tmp/claude-tool-results/` o arquivo de áudio/WAV mais recente), copie-o para a pasta do vídeo;
+- senão, baixe o `link_24h` do resultado com `curl -L -o narracao.wav <link>`;
+- se a rede do workspace bloquear o link, mande o link ao usuário e peça para ele anexar o WAV no chat.
+Se `gerar_narracao` disser que a voz não existe, rode `listar_vozes` com filtro `Fola` ou `pt-BR` e escolha uma voz feminina brasileira parecida, avisando o usuário.
+
+**Sem o conector (AI Studio no navegador).**
+1. Escreva **"Bela Sis"** no lugar de "Belasis" no texto (pronúncia com S, de "sistema").
+2. Abra aistudio.google.com → Generate speech (Gerar fala). Modelo Gemini Flash TTS (o mais recente), modo de um falante, voz **Fola**. No campo de estilo/instruções, cole:
    > Português do Brasil, sotaque neutro. Fale como uma pessoa de verdade conversando com uma amiga dona de salão, não como quem lê um texto: tom caloroso e descontraído, com sorriso na voz, entonação variada, pequenas respirações naturais e ritmo de conversa, ágil mas sem pressa. Nada robótico ou publicitário.
-4. Cole o texto, gere, ouça o começo e baixe o WAV (download precisa de permissão do usuário).
-5. Traga o arquivo para o workspace: se a conversa tem a pasta Downloads do computador conectada, use as ferramentas do dispositivo (`device_stage_files`); senão peça para o usuário anexar o WAV no chat. Salve como o `audio` do `video.json`.
+3. Cole o texto, gere, ouça o começo e baixe o WAV (download precisa de permissão do usuário).
+4. Traga o arquivo para o workspace: se a conversa tem a pasta Downloads do computador conectada, use as ferramentas do dispositivo (`device_stage_files`); senão peça para o usuário anexar o WAV no chat.
+
+Salve o áudio como o `audio` do `video.json`.
 
 ### 6. Sincronizar, conferir e renderizar
 1. `python3 belasis-kit/build.py video.json --split` mostra o tempo de cada frase. Se alguma frase ficar com duração absurda (ex.: 0,2 s), a voz pulou pausas: gere a voz de novo ou junte as frases no `script`.
