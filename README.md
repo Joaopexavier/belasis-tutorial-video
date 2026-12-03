@@ -22,7 +22,7 @@ O Claude mostra o roteiro para aprovação antes de gerar a voz e o vídeo. Se o
 O `SKILL.md` já traz o código do kit embutido, então a skill funciona sozinha. A pasta `kit/` tem os mesmos arquivos separados, e `exemplo/video.json` é a configuração completa do vídeo "Busca de cliente na agenda" (versão 5.9.27).
 
 ## Conector de voz para o time
-A pasta `mcp-gemini-voz/` tem um conector MCP que gera a narração pela API do Gemini (voz Fola), sem abrir o AI Studio. É publicado uma vez na Cloudflare e serve para o time todo. Passo a passo em `mcp-gemini-voz/README.md`.
+A pasta `mcp-gemini-voz/` tem um conector MCP que gera a narração pela API do Gemini (voz Fola), sem abrir o AI Studio. É publicado uma vez na Vercel e serve para o time todo; não guarda nada, só gera e devolve o áudio. Passo a passo em `mcp-gemini-voz/README.md`.
 
 ## Do que precisa
 - Claude in Chrome com o belasis.app logado numa conta de demonstração.
