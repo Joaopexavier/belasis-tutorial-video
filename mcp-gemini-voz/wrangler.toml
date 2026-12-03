@@ -1,0 +1,17 @@
+name = "gemini-voz"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Bucket para os links de download dos áudios (opcional, mas recomendado).
+# Crie antes com:  npx wrangler r2 bucket create gemini-voz-audio
+[[r2_buckets]]
+binding = "AUDIO"
+bucket_name = "gemini-voz-audio"
+
+# Apaga os áudios com mais de 24 h uma vez por dia.
+[triggers]
+crons = ["17 6 * * *"]
+
+# Segredos (não coloque aqui):
+#   npx wrangler secret put GEMINI_API_KEY
+#   npx wrangler secret put ACCESS_TOKENS
