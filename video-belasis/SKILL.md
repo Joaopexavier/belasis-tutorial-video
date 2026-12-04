@@ -1,6 +1,6 @@
 ---
 name: video-belasis
-description: Cria vídeos tutoriais narrados da Belasis (YouTube 1920x1080), de novidades (release notes, PR) ou de dúvidas ("como cadastrar um novo profissional"), com prints HD do belasis.app e voz do Gemini. Use quando o usuário digitar /video-belasis ou pedir um vídeo tutorial da Belasis.
+description: Cria vídeos tutoriais narrados da Belasis (YouTube 1920x1080), de novidades (release notes, PR) ou de dúvidas ("como cadastrar um novo profissional"), com prints HD do belasis.app e voz grátis do Gemini AI Studio. Use quando o usuário digitar /video-belasis ou pedir um vídeo tutorial da Belasis.
 ---
 
 # /video-belasis
@@ -21,13 +21,15 @@ Se vier só `/video-belasis`, sem nada depois, pergunte em uma frase o que o ví
 
 ## Do que precisa
 - **Claude in Chrome** conectado num Chrome com o **belasis.app logado** numa conta de demonstração (pergunte qual salão usar; nunca use dados de clientes reais sem o usuário confirmar).
-- Para a voz: o conector **Gemini Voz** (MCP do time na Vercel, veja `mcp-gemini-voz/` no repositório da skill) ou, sem ele, o **Gemini AI Studio** (aistudio.google.com) logado no mesmo Chrome.
+- **Gemini AI Studio** (aistudio.google.com) logado no mesmo Chrome, para a voz. É grátis: o plano gratuito do Gemini 3.8 Flash TTS dá cerca de 10 gerações por dia por conta Google, e cada vídeo usa uma só.
+- O app desktop do Claude com a pasta **Downloads** conectada, para o Claude pegar o áudio baixado. Sem ela, a pessoa anexa o WAV no chat.
 - No workspace: python3 com numpy, opencv (`cv2`), Pillow, e ffmpeg. Verifique com `python3 -c "import numpy, cv2, PIL"` e `ffmpeg -version`; instale o que faltar (`pip install numpy opencv-python-headless pillow --break-system-packages`). Fonte Inter (`fonts-inter`) deixa o visual fiel; sem ela o kit usa DejaVu.
 - O kit (3 arquivos no fim desta skill). Na primeira vez da conversa, grave-os numa pasta `belasis-kit/` do workspace exatamente como estão.
 
 ## Regras de segurança no sistema
 - Só navegar e abrir telas. Não salvar, enviar, excluir ou criar dados sem o usuário confirmar no chat. Se uma tela exige dados (ex.: comanda nova), pergunte antes ou mostre só até onde não grava nada.
-- Nunca digitar senha. Se cair na tela de login, peça para o usuário entrar.
+- Nunca digitar senha, nem em formulário de teste (deixe campos de senha vazios). Se cair na tela de login, peça para o usuário entrar.
+- Confira o salão ativo no seletor do topo do menu antes de capturar; troque para o salão de demonstração se preciso. Feche banners e avisos que cobrem a tela.
 - Antes de usar um print, procure telefone, CPF, e-mail e valores de clientes reais; borre com Pillow (`GaussianBlur(9)` na região).
 
 ## Fluxo
@@ -46,12 +48,13 @@ Escreva e mostre ao usuário antes de gerar voz:
 
 ### 3. Capturar as telas em alta resolução
 O print comum do Chrome sai reduzido e fica borrado no zoom do vídeo. Use a ação `zoom` (que devolve pixels reais de tela Retina):
-1. Tire um `screenshot` normal e anote o "coordinate frame" (largura W x altura H do viewport em pixels CSS). Se o `zoom` reclamar "Region exceeds viewport boundaries (WxH)", use esses números.
-2. Mova o mouse para um canto vazio (`hover`), senão o cursor sai no print.
+1. Tire um `screenshot` normal e anote o "coordinate frame" (ele muda quando aparece ou some um banner, então confira a cada tela) (largura W x altura H do viewport em pixels CSS). Se o `zoom` reclamar "Region exceeds viewport boundaries (WxH)", use esses números.
+2. O cursor sai no print do pedaço onde ele estiver. Antes de capturar cada pedaço, mova o mouse (`hover`) para dentro de outro pedaço já capturado ou a capturar depois.
 3. Faça 4 `zoom` com `save_to_disk: true` e **sem o parâmetro `scale`** (ele reduz o arquivo salvo): `[0,0,W/2,H/2]`, `[W/2,0,W,H/2]`, `[0,H/2,W/2,H]`, `[W/2,H/2,W,H]` (W/2 e H/2 arredondados para baixo).
 4. `python3 belasis-kit/stitch.py tela.png W H tl.png tr.png bl.png br.png` junta numa imagem ~2x. Se só metade da tela mudou entre dois estados, reaproveite as capturas da metade igual.
 5. A ação `zoom` tira o foco da página (fecha campos de busca abertos): depois de capturar, clique de novo antes de digitar.
-6. Anote, em pixels CSS do screenshot normal, os retângulos `[x0,y0,x1,y1]` que vão ganhar anel e a área de foco de cada frase.
+6. Abas do Chrome criadas pelo Claude podem ser fechadas se a conversa ficar parada; se a aba sumir, abra outra e volte à tela.
+7. Anote, em pixels CSS do screenshot normal, os retângulos `[x0,y0,x1,y1]` que vão ganhar anel e a área de foco de cada frase.
 
 **Telas de celular.** Quando a novidade for do app no celular, mostre o layout mobile de verdade. O modo dispositivo do DevTools não abre pela extensão; use o `javascript_tool` na aba do belasis.app (troque `/calendar` pela página):
 ```js
@@ -74,246 +77,39 @@ Exemplo (vídeo "Busca de cliente na agenda", parte do roteiro):
  "out": "Belasis_Busca_de_cliente_na_agenda.mp4",
  "audio": "narracao.wav",
  "css_scale": 2,
- "title": [
-  [
-   [
-    "Nova busca de",
-    "i"
-   ]
-  ],
-  [
-   [
-    "cliente",
-    "p"
-   ]
-  ],
-  [
-   [
-    "na agenda.",
-    "i"
-   ]
-  ]
- ],
- "intro": [
-  [
-   [
-    "Busca de",
-    "i"
-   ]
-  ],
-  [
-   [
-    "cliente",
-    "p"
-   ]
-  ],
-  [
-   [
-    "na agenda.",
-    "i"
-   ]
-  ]
- ],
+ "title": [[["Nova busca de","i"]],[["cliente","p"]],[["na agenda.","i"]]],
+ "intro": [[["Busca de","i"]],[["cliente","p"]],[["na agenda.","i"]]],
  "steps": [
-  {
-   "name": "Buscar",
-   "lines": [
-    [
-     [
-      "Clique em",
-      "i"
-     ]
-    ],
-    [
-     [
-      "Buscar.",
-      "p"
-     ]
-    ]
-   ]
-  },
-  {
-   "name": "Digitar o cliente",
-   "lines": [
-    [
-     [
-      "Digite nome,",
-      "i"
-     ]
-    ],
-    [
-     [
-      "apelido ou telefone.",
-      "p"
-     ]
-    ]
-   ],
-   "fs": 64
-  },
-  {
-   "name": "Ver os horários",
-   "lines": [
-    [
-     [
-      "Veja só os",
-      "i"
-     ]
-    ],
-    [
-     [
-      "horários dele.",
-      "p"
-     ]
-    ]
-   ]
-  },
-  {
-   "name": "Status no filtro",
-   "lines": [
-    [
-     [
-      "Confira os status",
-      "i"
-     ]
-    ],
-    [
-     [
-      "no filtro.",
-      "p"
-     ]
-    ]
-   ]
-  }
+  {"name":"Buscar","lines":[[["Clique em","i"]],[["Buscar.","p"]]]},
+  {"name":"Digitar o cliente","lines":[[["Digite nome,","i"]],[["apelido ou telefone.","p"]]],"fs":64},
+  {"name":"Ver os horários","lines":[[["Veja só os","i"]],[["horários dele.","p"]]]},
+  {"name":"Status no filtro","lines":[[["Confira os status","i"]],[["no filtro.","p"]]]}
  ],
- "shots": {
-  "agenda": "s0_agenda.png",
-  "campo": "s1_campo.png",
-  "resultado": "s2_resultado.png",
-  "filtro": "s3_filtro.png",
-  "cel_agenda": "mob0_agenda.png",
-  "cel_filtros": "mob1_filtros.png"
- },
+ "shots": {"agenda":"s0_agenda.png","campo":"s1_campo.png","resultado":"s2_resultado.png","filtro":"s3_filtro.png","cel_filtros":"mob1_filtros.png"},
  "script": [
-  {
-   "step": 0,
-   "shot": "agenda",
-   "text": "Novidade na Bela Sis: agora você encontra os horários de um cliente direto na agenda, sem precisar procurar coluna por coluna."
-  },
-  {
-   "step": 1,
-   "shot": "agenda",
-   "text": "No topo da agenda, clique em Buscar.",
-   "focus": [
-    700,
-    0,
-    1200,
-    180
-   ],
-   "rings": [
-    [
-     0.15,
-     1,
-     [
-      840,
-      10,
-      936,
-      40
-     ]
-    ]
-   ]
-  },
-  {
-   "step": 2,
-   "shot": "campo",
-   "text": "Digite o nome, o apelido ou o telefone do cliente.",
-   "focus": [
-    700,
-    0,
-    1200,
-    180
-   ],
-   "rings": [
-    [
-     0,
-     1,
-     [
-      718,
-      9,
-      938,
-      41
-     ]
-    ]
-   ]
-  },
-  {
-   "step": 4,
-   "shot": "filtro",
-   "text": "Se o cliente não aparecer, clique em Filtrar e confira os status marcados.",
-   "focus": [
-    880,
-    0,
-    1250,
-    490
-   ],
-   "rings": [
-    [
-     0,
-     0.4,
-     [
-      1093,
-      10,
-      1182,
-      40
-     ]
-    ],
-    [
-     0.4,
-     1,
-     [
-      924,
-      262,
-      1180,
-      476
-     ]
-    ]
-   ]
-  },
-  {
-   "step": 4,
-   "shot": "cel_filtros",
-   "text": "No celular, o campo Buscar cliente fica dentro de Filtros.",
-   "rings": [
-    [
-     0.1,
-     1,
-     [
-      540,
-      72,
-      885,
-      113
-     ]
-    ]
-   ]
-  }
+  {"step":0,"shot":"agenda","text":"Novidade na Bela Sis: agora você encontra os horários de um cliente direto na agenda, sem precisar procurar coluna por coluna."},
+  {"step":1,"shot":"agenda","text":"No topo da agenda, clique em Buscar.","focus":[700,0,1200,180],"rings":[[0.15,1,[840,10,936,40]]]},
+  {"step":2,"shot":"campo","text":"Digite o nome, o apelido ou o telefone do cliente.","focus":[700,0,1200,180],"rings":[[0,1,[718,9,938,41]]]},
+  {"step":4,"shot":"filtro","text":"Se o cliente não aparecer, clique em Filtrar e confira os status marcados.","focus":[880,0,1250,490],"rings":[[0,0.4,[1093,10,1182,40]],[0.4,1,[924,262,1180,476]]]},
+  {"step":4,"shot":"cel_filtros","text":"No celular, o campo Buscar cliente fica dentro de Filtros.","rings":[[0.1,1,[540,72,885,113]]]}
  ]
 }
 ```
 
-### 5. Gerar a narração
-1. `python3 belasis-kit/build.py video.json --tts` imprime o texto pronto, já com `<long pause> <long pause>` entre os passos.
-2. Regras do texto falado: números e horários por extenso ("às duas da tarde"); e-mails como são falados. Gere o vídeo inteiro numa única narração, para a voz ficar igual do começo ao fim.
-
-**Com o conector Gemini Voz (preferido).** Se a conversa tem a ferramenta `gerar_narracao` (conector MCP "Gemini Voz", do time), chame-a com `texto` = o texto do passo 1 e `nome_arquivo` = o `name` do vídeo. Os padrões já são a voz **Fola**, o modelo Gemini 3.8 Flash TTS, o estilo abaixo e a troca de "Belasis" por "Bela Sis" na fala; não precisa repetir. O conector não guarda nada: o WAV vem só no resultado da ferramenta. Procure o arquivo de áudio que o resultado gerou (ex.: o mais recente em `/tmp/claude-tool-results/`) e copie-o para a pasta do vídeo. Se o áudio não aparecer como arquivo, use o caminho sem o conector abaixo. Narrações com mais de ~65 s: gere em duas chamadas (cortando entre passos) e junte os WAVs com ffmpeg.
-Se `gerar_narracao` disser que a voz não existe, rode `listar_vozes` com filtro `Fola` ou `pt-BR` e escolha uma voz feminina brasileira parecida, avisando o usuário.
-
-**Sem o conector (AI Studio no navegador).**
-1. Escreva **"Bela Sis"** no lugar de "Belasis" no texto (pronúncia com S, de "sistema").
-2. Abra aistudio.google.com → Generate speech (Gerar fala). Modelo Gemini Flash TTS (o mais recente), modo de um falante, voz **Fola**. No campo de estilo/instruções, cole:
-   > Português do Brasil, sotaque neutro. Fale como uma pessoa de verdade conversando com uma amiga dona de salão, não como quem lê um texto: tom caloroso e descontraído, com sorriso na voz, entonação variada, pequenas respirações naturais e ritmo de conversa, ágil mas sem pressa. Nada robótico ou publicitário.
-3. Cole o texto, gere, ouça o começo e baixe o WAV (download precisa de permissão do usuário).
-4. Traga o arquivo para o workspace: se a conversa tem a pasta Downloads do computador conectada, use as ferramentas do dispositivo (`device_stage_files`); senão peça para o usuário anexar o WAV no chat.
-
-Salve o áudio como o `audio` do `video.json`.
+### 5. Gerar a narração (AI Studio, grátis)
+1. `python3 belasis-kit/build.py video.json --tts` imprime o texto pronto, já com `<long pause> <long pause>` entre os passos. Gere o vídeo inteiro numa única narração (gasta uma geração e mantém a voz igual do começo ao fim).
+2. Regras do texto falado: **"Bela Sis"** no lugar de "Belasis" (pronúncia com S, de "sistema"); números e horários por extenso ("às duas da tarde"); e-mails como são falados.
+3. No Chrome, abra uma aba nova em `aistudio.google.com/generate-speech`. A tela muda com frequência: localize cada controle com `find` pelo nome, não por coordenadas fixas.
+   - Se aparecer a tela inicial (Playground), clique em **Create new dialog**.
+   - Modelo: **Gemini 3.8 Flash TTS** (painel Run settings, à direita). Voz: botão **Speaker 1** → **Fola** (costuma já vir selecionada).
+   - Botão **Style** → no campo "Describe the voice style", cole o estilo abaixo e tecle Enter:
+     > Português do Brasil, sotaque neutro. Fale como uma pessoa de verdade conversando com uma amiga dona de salão, não como quem lê um texto: tom caloroso e descontraído, com sorriso na voz, entonação variada, pequenas respirações naturais e ritmo de conversa, ágil mas sem pressa. Nada robótico ou publicitário.
+   - Tecle Escape, encontre o campo **Speech block text** com `find`, clique nele pela referência e digite o texto do passo 1. Confira num screenshot que o texto entrou.
+   - Clique em **Run** e espere ~20 s até aparecer o player com a duração. Pause o player.
+   - Clique em **Download** (peça permissão ao usuário na primeira vez da conversa).
+4. Pegue o arquivo: com a pasta Downloads conectada, use `device_list_dir` em `~/Downloads` e escolha o `Generated Audio <data>.wav` mais recente (o WAV tem ~48 000 bytes por segundo, então o tamanho confirma a duração); traga com `device_stage_files` e copie para a pasta do vídeo com o nome do `audio` do `video.json`. Sem a pasta conectada, peça para o usuário anexar o WAV no chat.
+5. Se o AI Studio disser que a cota acabou, avise o usuário: o limite grátis renova no dia seguinte, ou ele pode usar outra conta Google.
+6. Feche a aba do AI Studio.
 
 ### 6. Sincronizar, conferir e renderizar
 1. `python3 belasis-kit/build.py video.json --split` mostra o tempo de cada frase. Se alguma frase ficar com duração absurda (ex.: 0,2 s), a voz pulou pausas: gere a voz de novo ou junte as frases no `script`.
@@ -420,7 +216,10 @@ if need:
     for k in {s["shot"] for s in S}:
         kk, ox, oy, im = geo[k]; im = im.convert("RGB")
         im = im.resize((round(im.width / cs * kk * SS), round(im.height / cs * kk * SS)), Image.LANCZOS)
-        c = Image.new("RGB", (FW * SS, FH * SS), im.getpixel((2, 2))); c.paste(im, (round(ox * SS), TOP * SS))
+        c = Image.new("RGB", (FW * SS, FH * SS), im.getpixel((im.width // 2, im.height - 3))); x0 = round(ox * SS); c.paste(im, (x0, TOP * SS))
+        if x0 > 0:  # margens laterais: estica a borda do proprio print (sem faixa de outra cor)
+            c.paste(im.crop((0, 0, 1, im.height)).resize((x0, im.height)), (0, TOP * SS))
+            c.paste(im.crop((im.width - 1, 0, im.width, im.height)).resize((FW * SS - x0 - im.width, im.height)), (x0 + im.width, TOP * SS))
         q = os.path.join(W_, f"f_{k}.png"); c.save(q); frames[k] = q
     lst = "".join(f"file '{frames[s['shot']]}'\nduration {HOLD}\n" for s in S) + f"file '{frames[S[-1]['shot']]}'\n"
     open(os.path.join(W_, "src.txt"), "w").write(lst)
