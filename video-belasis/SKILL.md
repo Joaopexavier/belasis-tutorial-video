@@ -48,7 +48,7 @@ Escreva e mostre ao usuário antes de gerar voz:
 
 ### 3. Capturar as telas em alta resolução
 O print comum do Chrome sai reduzido e fica borrado no zoom do vídeo. Use a ação `zoom` (que devolve pixels reais de tela Retina):
-1. Tire um `screenshot` normal e anote o "coordinate frame" (ele muda quando aparece ou some um banner, então confira a cada tela) (largura W x altura H do viewport em pixels CSS). Se o `zoom` reclamar "Region exceeds viewport boundaries (WxH)", use esses números.
+1. Tire um `screenshot` normal e anote o "coordinate frame" (largura W x altura H do viewport em pixels CSS). Ele muda quando aparece ou some um banner, então confira a cada tela. Se o `zoom` reclamar "Region exceeds viewport boundaries (WxH)", use esses números.
 2. O cursor sai no print do pedaço onde ele estiver. Antes de capturar cada pedaço, mova o mouse (`hover`) para dentro de outro pedaço já capturado ou a capturar depois.
 3. Faça 4 `zoom` com `save_to_disk: true` e **sem o parâmetro `scale`** (ele reduz o arquivo salvo): `[0,0,W/2,H/2]`, `[W/2,0,W,H/2]`, `[0,H/2,W/2,H]`, `[W/2,H/2,W,H]` (W/2 e H/2 arredondados para baixo).
 4. `python3 belasis-kit/stitch.py tela.png W H tl.png tr.png bl.png br.png` junta numa imagem ~2x. Se só metade da tela mudou entre dois estados, reaproveite as capturas da metade igual.
