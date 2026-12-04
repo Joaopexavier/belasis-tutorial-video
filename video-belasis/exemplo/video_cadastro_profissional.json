@@ -1,0 +1,343 @@
+{
+ "name": "cadastro_profissional",
+ "out": "Belasis_Como_cadastrar_um_novo_profissional.mp4",
+ "audio": "narracao.wav",
+ "css_scale": 2,
+ "title": [
+  [
+   [
+    "Como cadastrar",
+    "i"
+   ]
+  ],
+  [
+   [
+    "um novo",
+    "i"
+   ]
+  ],
+  [
+   [
+    "profissional.",
+    "p"
+   ]
+  ]
+ ],
+ "intro": [
+  [
+   [
+    "Cadastrar",
+    "i"
+   ]
+  ],
+  [
+   [
+    "novo",
+    "i"
+   ]
+  ],
+  [
+   [
+    "profissional.",
+    "p"
+   ]
+  ]
+ ],
+ "steps": [
+  {
+   "name": "Abrir Profissionais",
+   "lines": [
+    [
+     [
+      "Vá em Cadastros,",
+      "i"
+     ]
+    ],
+    [
+     [
+      "Profissionais.",
+      "p"
+     ]
+    ]
+   ],
+   "fs": 64
+  },
+  {
+   "name": "Clicar em Novo",
+   "lines": [
+    [
+     [
+      "Clique em",
+      "i"
+     ]
+    ],
+    [
+     [
+      "Novo.",
+      "p"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "Preencher o cadastro",
+   "lines": [
+    [
+     [
+      "Preencha",
+      "i"
+     ]
+    ],
+    [
+     [
+      "o nome.",
+      "p"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "Dar acesso",
+   "lines": [
+    [
+     [
+      "E-mail e senha",
+      "i"
+     ]
+    ],
+    [
+     [
+      "na aba Usuário.",
+      "p"
+     ]
+    ]
+   ],
+   "fs": 62
+  },
+  {
+   "name": "Salvar",
+   "lines": [
+    [
+     [
+      "Clique em",
+      "i"
+     ]
+    ],
+    [
+     [
+      "Salvar.",
+      "p"
+     ]
+    ]
+   ]
+  }
+ ],
+ "shots": {
+  "lista": "lista.png",
+  "cadastro": "cadastro.png",
+  "usuario": "usuario.png"
+ },
+ "script": [
+  {
+   "step": 0,
+   "shot": "lista",
+   "text": "Quer cadastrar um novo profissional na Bela Sis? É rapidinho, vem comigo."
+  },
+  {
+   "step": 1,
+   "shot": "lista",
+   "text": "No menu lateral, clique em Cadastros e depois em Profissionais.",
+   "focus": [
+    0,
+    400,
+    470,
+    690
+   ],
+   "rings": [
+    [
+     0.05,
+     0.5,
+     [
+      6,
+      444,
+      212,
+      484
+     ]
+    ],
+    [
+     0.5,
+     1,
+     [
+      6,
+      624,
+      212,
+      664
+     ]
+    ]
+   ]
+  },
+  {
+   "step": 1,
+   "shot": "lista",
+   "text": "Aqui fica a lista de toda a sua equipe."
+  },
+  {
+   "step": 2,
+   "shot": "lista",
+   "text": "No canto de cima, clique em Novo.",
+   "focus": [
+    1000,
+    0,
+    1440,
+    200
+   ],
+   "rings": [
+    [
+     0.1,
+     1,
+     [
+      1331,
+      9,
+      1420,
+      41
+     ]
+    ]
+   ]
+  },
+  {
+   "step": 3,
+   "shot": "cadastro",
+   "text": "Na aba Cadastro, preencha o nome, que é o único campo obrigatório.",
+   "focus": [
+    250,
+    240,
+    1000,
+    360
+   ],
+   "rings": [
+    [
+     0.1,
+     1,
+     [
+      268,
+      268,
+      646,
+      329
+     ]
+    ]
+   ]
+  },
+  {
+   "step": 3,
+   "shot": "cadastro",
+   "text": "Se quiser, complete com apelido, celular, profissão e categorias.",
+   "focus": [
+    250,
+    240,
+    1420,
+    500
+   ],
+   "rings": [
+    [
+     0.05,
+     0.5,
+     [
+      650,
+      268,
+      1405,
+      330
+     ]
+    ],
+    [
+     0.5,
+     1,
+     [
+      268,
+      425,
+      1405,
+      488
+     ]
+    ]
+   ]
+  },
+  {
+   "step": 4,
+   "shot": "usuario",
+   "text": "Para o profissional entrar na Bela Sis com o próprio login, abra a aba Usuário e informe o e-mail e uma senha.",
+   "focus": [
+    14,
+    100,
+    1127,
+    330
+   ],
+   "rings": [
+    [
+     0.05,
+     0.45,
+     [
+      70,
+      188,
+      248,
+      226
+     ]
+    ],
+    [
+     0.45,
+     1,
+     [
+      268,
+      145,
+      830,
+      213
+     ]
+    ]
+   ]
+  },
+  {
+   "step": 5,
+   "shot": "cadastro",
+   "text": "Agora é só clicar em Salvar.",
+   "focus": [
+    1000,
+    600,
+    1440,
+    749
+   ],
+   "rings": [
+    [
+     0.1,
+     1,
+     [
+      1350,
+      709,
+      1424,
+      741
+     ]
+    ]
+   ]
+  },
+  {
+   "step": 5,
+   "shot": "cadastro",
+   "text": "Depois disso, você já pode configurar o expediente, os serviços e as comissões dele.",
+   "focus": [
+    0,
+    260,
+    700,
+    560
+   ],
+   "rings": [
+    [
+     0.05,
+     1,
+     [
+      60,
+      300,
+      250,
+      490
+     ]
+    ]
+   ]
+  }
+ ]
+}
