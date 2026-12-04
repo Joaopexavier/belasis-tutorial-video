@@ -90,7 +90,10 @@ if need:
     for k in {s["shot"] for s in S}:
         kk, ox, oy, im = geo[k]; im = im.convert("RGB")
         im = im.resize((round(im.width / cs * kk * SS), round(im.height / cs * kk * SS)), Image.LANCZOS)
-        c = Image.new("RGB", (FW * SS, FH * SS), im.getpixel((2, 2))); c.paste(im, (round(ox * SS), TOP * SS))
+        c = Image.new("RGB", (FW * SS, FH * SS), im.getpixel((im.width // 2, im.height - 3))); x0 = round(ox * SS); c.paste(im, (x0, TOP * SS))
+        if x0 > 0:  # margens laterais: estica a borda do proprio print (sem faixa de outra cor)
+            c.paste(im.crop((0, 0, 1, im.height)).resize((x0, im.height)), (0, TOP * SS))
+            c.paste(im.crop((im.width - 1, 0, im.width, im.height)).resize((FW * SS - x0 - im.width, im.height)), (x0 + im.width, TOP * SS))
         q = os.path.join(W_, f"f_{k}.png"); c.save(q); frames[k] = q
     lst = "".join(f"file '{frames[s['shot']]}'\nduration {HOLD}\n" for s in S) + f"file '{frames[S[-1]['shot']]}'\n"
     open(os.path.join(W_, "src.txt"), "w").write(lst)
